@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🍫 초콜릿 키우기</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+body{font-family:'Segoe UI',sans-serif;min-height:100vh;color:#fff8dc;overflow-x:hidden;background:linear-gradient(180deg,#1a0a05,#050201)}
+.container{max-width:700px;margin:0 auto;padding:8px}
+h1{text-align:center;font-size:1.5em;color:#ffd700;margin-bottom:10px}
+.screen{display:none}.screen.active{display:block}
+.box{background:rgba(30,15,8,0.95);padding:10px;border-radius:10px;border:2px solid #5a3825;margin-bottom:8px}
+.box-gold{border-color:#ffd700}
+.btn{padding:6px 12px;border:none;border-radius:6px;font-size:11px;cursor:pointer;background:#5a3825;color:#fff8dc;border:2px solid #a97149;margin:2px}
+.btn:disabled{opacity:0.4}
+.btn-success{background:#2e7d32;border-color:#66bb6a}
+.btn-purple{background:#7b1fa2;border-color:#ce93d8}
+.btn-pink{background:#c2185b;border-color:#f48fb1}
+.btn-cyan{background:#00838f;border-color:#4dd0e1}
+.btn-gold{background:#ff8f00;border-color:#ffd54f}
+.btn-battle{background:#c62828;border-color:#ff5252}
+.btn-sm{padding:4px 8px;font-size:10px}
+.btn-large{padding:10px 20px;width:100%}
+.input-box{width:100%;padding:8px;border:2px solid #5a3825;border-radius:6px;background:rgba(20,10,5,0.9);color:#fff8dc;margin-bottom:6px}
+.center{text-align:center}
+.currency-bar{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;padding:6px;background:rgba(0,0,0,0.3);border-radius:8px;margin-bottom:6px}
+.currency-item{padding:3px 6px;background:rgba(0,0,0,0.3);border-radius:12px;font-size:10px}
+.currency-item span{color:#ffd700;font-weight:bold}
+.profile-bar{display:flex;justify-content:space-between;align-items:center;padding:6px;background:rgba(0,0,0,0.4);border-radius:6px;margin-bottom:5px;font-size:0.8em}
+.my-choco-bar{display:flex;align-items:center;gap:10px;padding:10px}
+.my-choco-icon{width:60px;height:60px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2em;border:3px solid #ffd700}
+.merge-grid{display:grid;gap:3px;padding:8px;background:rgba(0,0,0,0.4);border-radius:8px}
+.merge-cell{aspect-ratio:1;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8px;cursor:grab;position:relative;border:2px solid transparent}
+.merge-cell.empty{background:rgba(20,10,5,0.5);border:1px dashed rgba(90,56,37,0.4)}
+.merge-cell .emoji{font-size:1.3em}
+.merge-cell .tier{position:absolute;top:-2px;right:-2px;background:#ffd700;color:#000;font-size:6px;padding:1px 3px;border-radius:3px}
+.weapon-display{text-align:center;padding:12px;background:rgba(30,15,8,0.9);border-radius:10px}
+.weapon-icon{font-size:2.5em}
+.shop-tabs{display:flex;gap:3px;margin-bottom:8px}
+.shop-tab{flex:1;padding:5px;border:none;background:rgba(0,0,0,0.3);color:#fff8dc;border-radius:5px;cursor:pointer;font-size:0.7em}
+.shop-tab.active{background:#ff9800}
+.shop-item{display:flex;justify-content:space-between;align-items:center;padding:6px;background:rgba(0,0,0,0.3);border-radius:6px;margin-bottom:4px;font-size:0.85em}
+.upgrade-cat{color:#ffd700;font-size:0.85em;margin:8px 0 4px;border-bottom:1px solid #5a3825}
+.collection-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-height:300px;overflow-y:auto}
+.col-item{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #333;font-size:0.7em}
+.col-item.unlocked{border-color:#4caf50}
+.col-item.locked{filter:grayscale(1) brightness(0.3)}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#ffd700;color:#000;padding:8px 16px;border-radius:16px;font-weight:bold;font-size:12px;z-index:1000}
+.mine-visual{font-size:4em;cursor:pointer}
+.mine-progress{height:10px;background:#333;border-radius:5px;margin:10px 0;overflow:hidden}
+.mine-fill{height:100%;background:#4dd0e1;border-radius:5px}
+.package-item{background:rgba(60,30,15,0.95);border:2px solid #ffd700;border-radius:10px;padding:10px;margin-bottom:8px}
+.package-featured{border-color:#e91e63;box-shadow:0 0 15px rgba(233,30,99,0.4)}
+.cutscene{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:2000;display:none;justify-content:center;align-items:center;flex-direction:column}
+.cutscene.active{display:flex}
+.cutscene-level{font-size:4em;color:#ffd700;text-shadow:0 0 30px #ffd700}
+.cutscene-text{font-size:2em;color:#ffd700;margin:20px 0}
+.drag-preview{position:fixed;pointer-events:none;z-index:1000;width:50px;height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.8em;border:3px solid #ffd700;transform:translate(-50%,-50%)}
+.tutorial-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:3000;display:none;justify-content:center;align-items:center}
+.tutorial-overlay.active{display:flex}
+.tutorial-box{background:linear-gradient(145deg,#2a1a0a,#1a0a05);border:3px solid #ffd700;border-radius:15px;padding:20px;max-width:350px;text-align:center;animation:tutPulse 2s infinite}
+@keyframes tutPulse{0%,100%{box-shadow:0 0 20px rgba(255,215,0,0.5)}50%{box-shadow:0 0 40px rgba(255,215,0,0.8)}}
+.tutorial-title{font-size:1.3em;color:#ffd700;margin-bottom:10px}
+.tutorial-text{font-size:0.95em;line-height:1.5;margin-bottom:15px}
+.tutorial-arrow{font-size:2em;animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.highlight-btn{animation:highlightPulse 1s infinite;box-shadow:0 0 20px #ffd700!important}
+@keyframes highlightPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🍫 초콜릿 키우기 🍫</h1>
+<div id="login-screen" class="screen active">
+<div class="box box-gold">
+<div class="center" style="color:#ffd700;margin-bottom:12px">🔐 로그인</div>
+<input type="text" class="input-box" id="login-id" placeholder="아이디">
+<input type="password" class="input-box" id="login-pw" placeholder="비밀번호">
+<div class="center" style="margin-top:10px">
+<button class="btn" onclick="login()">로그인</button>
+<button class="btn" onclick="register()">회원가입</button>
+</div></div></div>
+<div id="main-screen" class="screen">
+<div class="profile-bar"><div>👤 <span id="user-name"></span></div><div style="color:#ffd700">🏆 <span id="user-record"></span></div><button class="btn btn-sm" onclick="logout()">로그아웃</button></div>
+<div class="currency-bar">
+<div class="currency-item">🍫<span id="cur-frag">0</span></div>
+<div class="currency-item">🫘<span id="cur-cacao">0</span></div>
+<div class="currency-item">💎<span id="cur-jewel">0</span></div>
+<div class="currency-item">⚙️<span id="cur-mat">0</span></div>
+<div class="currency-item">🍬<span id="cur-jelly">0</span></div>
+<div class="currency-item">🍭<span id="cur-candy">0</span></div>
+</div>
+<div class="box box-gold">
+<div class="my-choco-bar">
+<div class="my-choco-icon" id="my-choco-icon">🍫</div>
+<div style="flex:1">
+<div id="my-choco-name" style="font-weight:bold">카카오 콩</div>
+<div style="color:#ffd700;font-size:0.8em">Tier <span id="my-choco-tier">1</span> | +<span id="my-enhance">0</span></div>
+</div>
+<div><button class="btn btn-battle btn-sm" onclick="openBattle()">⚔️배틀</button><button class="btn btn-purple btn-sm" onclick="openForge()">🔨재련</button></div>
+</div></div>
+<div class="box"><div class="weapon-display"><div class="weapon-icon" id="weapon-icon">🗡️</div><div id="weapon-name">단검+1</div><div style="font-size:0.8em;color:#aaa" id="weapon-stats">공격력:10</div></div></div>
+<div class="box" id="factory-box" style="display:none"><div style="color:#ff9800">🏭 공장: <span id="factory-status"></span></div></div>
+<div class="box"><div style="display:flex;justify-content:space-between;font-size:0.8em;margin-bottom:5px"><span>🔨 합성소</span><span id="grid-info"></span></div><div class="merge-grid" id="merge-grid"></div><div class="center" style="margin-top:8px"><button class="btn btn-success" onclick="spawnChoco()">🎁 무료 (<span id="free-cur">5</span>/<span id="free-max">5</span>)</button><span id="recharge-info" style="color:#4ade80;font-size:11px;margin-left:5px"></span></div></div>
+<div id="skill-display" style="display:none;text-align:center;padding:6px;background:rgba(233,30,99,0.2);border-radius:6px;margin-bottom:6px"></div>
+<div class="center">
+<button class="btn" onclick="openCollection()">📖도감</button>
+<button class="btn btn-gold" onclick="openPackages()">💰패키지</button>
+<button class="btn" onclick="openShop()">🛒상점</button>
+<button class="btn btn-purple" onclick="openUpgrades()">💎강화</button>
+<button class="btn btn-pink" onclick="openSkills()">⚡스킬</button>
+<button class="btn btn-cyan" onclick="openMine('jelly')">⛏️광산</button>
+<button class="btn" onclick="openRanking()">🏆랭킹</button>
+</div></div>
+<div id="package-screen" class="screen"><div class="box"><div class="center" style="color:#ffd700;margin-bottom:10px">💰 패키지</div><div id="package-list" style="max-height:350px;overflow-y:auto"></div><div class="center" style="margin-top:10px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+<div id="mine-screen" class="screen"><div class="box"><div class="center"><span id="mine-title" style="color:#ffd700;font-size:1.1em"></span></div><div class="center" style="padding:15px"><div class="mine-visual" onclick="mineClick()">⛏️</div><div class="mine-progress"><div class="mine-fill" id="mine-fill"></div></div><div>진행도: <span id="mine-progress-text">0</span>/100</div></div><div style="padding:10px;background:rgba(0,0,0,0.3);border-radius:8px;margin:10px 0"><div>⛏️ 곡괭이: <span id="pickaxe-name">나무</span></div><div style="color:#aaa">채굴력: <span id="pickaxe-power">1</span></div><button class="btn btn-purple btn-sm" onclick="openPickaxeForge()">곡괭이 재련</button></div><div class="center"><button class="btn btn-cyan" onclick="openMine('jelly')">🍬젤리</button><button class="btn btn-pink" onclick="openMine('candy')">🍭사탕</button></div><div class="center" style="margin-top:10px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+<div id="pickaxe-forge-screen" class="screen"><div class="box"><div class="center" style="color:#00bcd4;margin-bottom:10px">⛏️ 곡괭이 재련</div><div id="pickaxe-list"></div><div class="center" style="margin-top:10px"><button class="btn" onclick="openMine(currentMine)">← 돌아가기</button></div></div></div>
+<div id="skill-screen" class="screen"><div class="box"><div class="center" style="color:#e91e63;margin-bottom:10px">⚡ 스킬</div><div class="shop-tabs"><button class="shop-tab active" onclick="showSkillTab('normal')">일반</button><button class="shop-tab" onclick="showSkillTab('transcend')">🌟초월</button></div><div style="font-size:0.8em;margin-bottom:6px">장착: <span id="cur-skill" style="color:#e91e63">없음</span></div><div id="skill-list" style="max-height:250px;overflow-y:auto"></div><div class="center" style="margin-top:10px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+<div id="collection-screen" class="screen"><div class="box"><div class="center" style="color:#ffd700;margin-bottom:8px">📖 도감 (<span id="col-total">0</span>/101)</div><div class="collection-grid" id="collection-grid"></div><div class="center" style="margin-top:8px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+<div id="forge-screen" class="screen"><div class="box"><div class="center" style="color:#ff9800;margin-bottom:8px">🔨 재련소</div><div id="forge-display"></div><div class="center" style="margin-top:8px"><button class="btn btn-success" onclick="forgeWeapon()">제작</button><button class="btn btn-purple" onclick="upgradeWeapon()">강화(5)</button></div><div class="center" style="margin-top:8px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+<div id="battle-screen" class="screen"><div class="box"><div class="center" style="color:#ff5252;margin-bottom:8px">⚔️ 배틀</div><div id="player-list" style="max-height:200px;overflow-y:auto"></div><div class="center" style="margin-top:8px"><button class="btn" onclick="goMain()">← 돌아가기</button><button class="btn btn-battle" id="fight-btn" onclick="startFight()" disabled>싸우기!</button></div></div></div>
+<div id="vs-screen" class="screen"><div class="box center"><div style="font-size:1.5em;margin:20px">⚔️</div><div style="display:flex;justify-content:space-around"><div><div style="font-size:2em" id="vs-my-w"></div><div id="vs-my-n"></div><div style="color:#4fc3f7" id="vs-my-p"></div></div><div style="font-size:1.5em;color:#ff5252">VS</div><div><div style="font-size:2em" id="vs-en-w"></div><div id="vs-en-n"></div><div style="color:#ff8a80" id="vs-en-p"></div></div></div><button class="btn btn-battle btn-large" style="margin-top:15px" onclick="doBattle()">전투!</button></div></div>
+<div id="result-screen" class="screen"><div class="box"><div class="center" style="font-size:1.5em" id="result-title"></div><div id="result-summary" class="center" style="padding:10px;background:rgba(0,0,0,0.3);border-radius:6px;margin:10px 0"></div><div class="center"><button class="btn btn-large" onclick="goMain()">확인</button></div></div></div>
+<div id="shop-screen" class="screen"><div class="box"><div class="center" style="color:#ff9800;margin-bottom:6px">🛒 상점</div><div class="shop-tabs"><button class="shop-tab active" onclick="showShopTab('buy')">구매</button><button class="shop-tab" onclick="showShopTab('sell')">판매</button><button class="shop-tab" onclick="showShopTab('box')">박스</button></div><div id="shop-content" style="max-height:200px;overflow-y:auto"></div><div class="center" style="margin-top:8px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+<div id="upgrade-screen" class="screen"><div class="box"><div class="center" style="color:#ce93d8;margin-bottom:8px">💎 강화</div><div id="upgrade-list" style="max-height:300px;overflow-y:auto"></div><div class="center" style="margin-top:8px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+<div id="ranking-screen" class="screen"><div class="box"><div class="center" style="color:#ffd700;margin-bottom:8px">🏆 랭킹</div><div id="ranking-list"></div><div class="center" style="margin-top:8px"><button class="btn" onclick="goMain()">← 돌아가기</button></div></div></div>
+</div>
+<div class="cutscene" id="cutscene"><div class="cutscene-level" id="cutscene-level">+10</div><div class="cutscene-text" id="cutscene-text">강화 성공!</div><button class="btn btn-gold btn-large" onclick="closeCutscene()">확인</button></div>
+<div id="toast-container"></div>
+<div class="drag-preview" id="drag-preview" style="display:none"></div>
+<div class="tutorial-overlay" id="tutorial">
+<div class="tutorial-box">
+<div class="tutorial-title" id="tut-title">🍫 초콜릿 키우기에 오신 것을 환영합니다!</div>
+<div class="tutorial-text" id="tut-text">이 게임은 초콜릿을 합성하여 더 높은 등급의 초콜릿을 만들고, 무기를 재련하여 다른 플레이어와 배틀하는 게임입니다!</div>
+<div class="tutorial-arrow" id="tut-arrow">👇</div>
+<button class="btn btn-gold btn-large" onclick="nextTutorial()">다음</button>
+<button class="btn btn-sm" style="margin-top:10px" onclick="skipTutorial()">건너뛰기</button>
+</div>
+</div>
+<script>
+var CHOCO=[{n:"카카오콩",c:"#5d4037",e:"🫘"},{n:"다크",c:"#3e2723",e:"🍫"},{n:"밀크",c:"#795548",e:"🍫"},{n:"화이트",c:"#fff8e1",e:"🤍"},{n:"딸기",c:"#e91e63",e:"🍓"},{n:"민트",c:"#4caf50",e:"🌿"},{n:"캐러멜",c:"#ff9800",e:"🍯"},{n:"헤이즐넛",c:"#8d6e63",e:"🌰"},{n:"아몬드",c:"#a1887f",e:"🥜"},{n:"오렌지",c:"#ff5722",e:"🍊"},{n:"라즈베리",c:"#c2185b",e:"🫐"},{n:"바나나",c:"#ffeb3b",e:"🍌"},{n:"코코넛",c:"#efebe9",e:"🥥"},{n:"커피",c:"#4e342e",e:"☕"},{n:"말차",c:"#7cb342",e:"🍵"},{n:"체리",c:"#b71c1c",e:"🍒"},{n:"블루베리",c:"#3f51b5",e:"🫐"},{n:"레몬",c:"#fdd835",e:"🍋"},{n:"피스타치오",c:"#8bc34a",e:"🥬"},{n:"마카다미아",c:"#d7ccc8",e:"🔘"},{n:"장미",c:"#f48fb1",e:"🌹"},{n:"라벤더",c:"#9575cd",e:"💜"},{n:"자스민",c:"#fff9c4",e:"🌸"},{n:"시나몬",c:"#bf360c",e:"🪵"},{n:"바닐라",c:"#fffde7",e:"🌼"},{n:"솔티드",c:"#ffb300",e:"🧂"},{n:"프레첼",c:"#8d6e63",e:"🥨"},{n:"그래놀라",c:"#a1887f",e:"🥣"},{n:"쿠키앤크림",c:"#424242",e:"🍪"},{n:"브라우니",c:"#3e2723",e:"🟫"},{n:"골드",c:"#ffd700",e:"✨"},{n:"실버",c:"#bdbdbd",e:"🪙"},{n:"브론즈",c:"#cd7f32",e:"🥉"},{n:"루비",c:"#d50000",e:"❤️"},{n:"사파이어",c:"#1565c0",e:"💙"},{n:"에메랄드",c:"#00897b",e:"💚"},{n:"토파즈",c:"#ff8f00",e:"🧡"},{n:"자수정",c:"#7b1fa2",e:"💜"},{n:"오팔",c:"#e0e0e0",e:"🤍"},{n:"진주",c:"#fafafa",e:"⚪"},{n:"다이아",c:"#00bcd4",e:"💎"},{n:"무지개",c:"#9c27b0",e:"🌈"},{n:"오로라",c:"#7e57c2",e:"🌌"},{n:"네온",c:"#76ff03",e:"💡"},{n:"홀로그램",c:"#e1bee7",e:"🔮"},{n:"크리스탈",c:"#b3e5fc",e:"🔷"},{n:"프리즘",c:"#f8bbd0",e:"🔶"},{n:"스타더스트",c:"#1a237e",e:"⭐"},{n:"문라이트",c:"#cfd8dc",e:"🌙"},{n:"선샤인",c:"#fff176",e:"☀️"},{n:"드래곤",c:"#d32f2f",e:"🐉"},{n:"피닉스",c:"#ff6f00",e:"🔥"},{n:"유니콘",c:"#f48fb1",e:"🦄"},{n:"페가수스",c:"#e3f2fd",e:"🐴"},{n:"그리핀",c:"#8d6e63",e:"🦅"},{n:"머메이드",c:"#4dd0e1",e:"🧜"},{n:"엘프",c:"#81c784",e:"🧝"},{n:"페어리",c:"#f8bbd0",e:"🧚"},{n:"위자드",c:"#5e35b1",e:"🧙"},{n:"나이트",c:"#37474f",e:"🗡️"},{n:"우주",c:"#1a237e",e:"🌌"},{n:"은하",c:"#311b92",e:"🌠"},{n:"성운",c:"#6a1b9a",e:"☁️"},{n:"블랙홀",c:"#000",e:"⚫"},{n:"슈퍼노바",c:"#ff1744",e:"💥"},{n:"퀘이사",c:"#00e5ff",e:"💫"},{n:"펄서",c:"#d500f9",e:"📡"},{n:"코멧",c:"#607d8b",e:"☄️"},{n:"애스터로이드",c:"#795548",e:"🪨"},{n:"플래닛",c:"#2196f3",e:"🪐"},{n:"파이어",c:"#ff5722",e:"🔥"},{n:"워터",c:"#03a9f4",e:"💧"},{n:"어스",c:"#795548",e:"🌍"},{n:"에어",c:"#e0f7fa",e:"💨"},{n:"라이트닝",c:"#ffeb3b",e:"⚡"},{n:"아이스",c:"#b3e5fc",e:"❄️"},{n:"썬더",c:"#5c6bc0",e:"🌩️"},{n:"스톰",c:"#455a64",e:"🌪️"},{n:"볼케이노",c:"#bf360c",e:"🌋"},{n:"츠나미",c:"#0277bd",e:"🌊"},{n:"천사",c:"#fff8e1",e:"👼"},{n:"악마",c:"#b71c1c",e:"😈"},{n:"신성",c:"#ffd54f",e:"✝️"},{n:"암흑",c:"#212121",e:"🖤"},{n:"카오스",c:"#4a148c",e:"🌀"},{n:"오더",c:"#fff9c4",e:"⚖️"},{n:"이터널",c:"#37474f",e:"♾️"},{n:"인피니티",c:"#7c4dff",e:"🔄"},{n:"타임",c:"#00acc1",e:"⏰"},{n:"스페이스",c:"#1a237e",e:"🚀"},{n:"제우스",c:"#ffd700",e:"⚡"},{n:"포세이돈",c:"#0288d1",e:"🔱"},{n:"하데스",c:"#263238",e:"💀"},{n:"아테나",c:"#9e9e9e",e:"🦉"},{n:"아폴로",c:"#ffca28",e:"🌞"},{n:"아레스",c:"#c62828",e:"⚔️"},{n:"아프로디테",c:"#f48fb1",e:"💕"},{n:"헤르메스",c:"#26a69a",e:"👟"},{n:"크로노스",c:"#4a148c",e:"⌛"},{n:"전설의",c:"#4a0080",e:"👑"},{n:"두바이쿠키",c:"#ffd700",e:"🍪"}];
+var WEAP=[{n:"단검",i:"🗡️",a:10,m:10},{n:"검",i:"⚔️",a:25,m:25},{n:"장검",i:"⚔️",a:50,m:50},{n:"창",i:"🔱",a:80,m:80},{n:"철퇴",i:"🔨",a:120,m:120},{n:"망치",i:"🔨",a:170,m:170},{n:"건틀릿",i:"🥊",a:230,m:230},{n:"궁",i:"🏹",a:300,m:300},{n:"파이어로드",i:"🪄",a:400,m:400},{n:"아이스로드",i:"🪄",a:520,m:520},{n:"블랙메이커",i:"🪄",a:680,m:680},{n:"일렉트릭로드",i:"🪄",a:900,m:900}];
+var PICK=[{n:"나무",p:1,m:0},{n:"돌",p:2,m:20},{n:"철",p:5,m:50},{n:"금",p:10,m:100},{n:"다이아",p:20,m:200},{n:"마법",p:35,m:400},{n:"드래곤",p:60,m:700},{n:"신성",p:100,m:1200}];
+var SKILL=[{id:"tornado",n:"트리플토네이도",i:"🌪️",d:"합성2↑",c:50},{id:"double",n:"더블스폰",i:"👯",d:"소환2개",c:30},{id:"gold",n:"황금손길",i:"✨",d:"판매2배",c:40},{id:"lucky",n:"행운클로버",i:"🍀",d:"희귀2배",c:35},{id:"time",n:"타임워프",i:"⏰",d:"충전3배속",c:45},{id:"magnet",n:"자기장",i:"🧲",d:"재료3배",c:25},{id:"fusion",n:"퓨전마스터",i:"💥",d:"더블2배",c:55},{id:"storage",n:"무한창고",i:"📦",d:"+50칸",c:60},{id:"auto",n:"오토머지",i:"🤖",d:"자동합성",c:70},{id:"crit",n:"크리티컬",i:"💢",d:"배틀+50%",c:50},{id:"shield",n:"실드월",i:"🛡️",d:"적-50%",c:50},{id:"energy",n:"에너지버스트",i:"⚡",d:"충전+10",c:40},{id:"chef",n:"쇼콜라티에",i:"👨‍🍳",d:"공장2배",c:45},{id:"mega",n:"메가머지",i:"🔥",d:"5%4단계↑",c:80},{id:"quick",n:"퀵차지",i:"🔋",d:"충전1초",c:100},{id:"rainbow",n:"레인보우",i:"🌈",d:"확률+30%",c:90},{id:"cosmic",n:"코스믹",i:"🌌",d:"효과1.5배",c:120},{id:"ultimate",n:"얼티밋",i:"👑",d:"배틀2배",c:200}];
+var TSKILL=[{id:"godHand",n:"신의손",i:"🖐️",d:"합성3↑",j:500,ca:500},{id:"infTime",n:"무한시간",i:"⌛",d:"충전즉시",j:800,ca:300},{id:"galaxy",n:"은하의힘",i:"🌠",d:"효과3배",j:1000,ca:1000},{id:"dragon",n:"드래곤",i:"🐲",d:"배틀5배",j:600,ca:800},{id:"angel",n:"천사축복",i:"😇",d:"드롭5배",j:400,ca:600},{id:"demon",n:"악마계약",i:"😈",d:"판매10배",j:700,ca:400},{id:"phoenix",n:"피닉스",i:"🔥",d:"패배→승리",j:1500,ca:1500},{id:"timestop",n:"시간정지",i:"⏱️",d:"공장10배",j:300,ca:700},{id:"bigbang",n:"빅뱅",i:"💥",d:"소환5개",j:1200,ca:1200}];
+var PKG=[{n:"스타터",p:100,it:{cacao:50,jewels:10,mat:30}},{n:"재료S",p:150,it:{mat:100}},{n:"재료L",p:800,it:{mat:700}},{n:"보석S",p:300,it:{jewels:30}},{n:"보석L",p:1500,it:{jewels:200}},{n:"젤리팩",p:500,it:{jelly:100}},{n:"사탕팩",p:500,it:{candy:100}},{n:"🌟VIP",p:3000,it:{jewels:100,mat:500,jelly:200,candy:200},f:1},{n:"🔥메가",p:5000,it:{cacao:2000,jewels:200,mat:1000},f:1},{n:"💎다이아",p:8000,it:{jewels:500,mat:1500,jelly:500,candy:500},f:1},{n:"👑킹",p:15000,it:{cacao:5000,jewels:1000,mat:3000,jelly:1000,candy:1000},f:1}];
+var UPG={freeMax:{n:"충전량",d:"+1",c:50,cu:"frag",mu:1.5,mx:15,ef:1,ca:"spawn"},freeSpd:{n:"충전속도",d:"-2초",c:40,cu:"frag",mu:1.5,mx:12,ef:2,ca:"spawn"},spawnQ:{n:"소환품질",d:"+2티어",c:200,cu:"frag",mu:2,mx:10,ef:2,ca:"spawn"},factory:{n:"공장해금",d:"자동생산",c:100,cu:"jewels",mu:1,mx:1,ef:1,ca:"factory"},factSpd:{n:"공장속도",d:"-5초",c:50,cu:"jewels",mu:1.5,mx:10,ef:5,ca:"factory"},storage:{n:"보관함",d:"+10칸",c:150,cu:"frag",mu:1.5,mx:20,ef:10,ca:"inv"},gridW:{n:"그리드폭",d:"+1열",c:300,cu:"cacao",mu:2,mx:5,ef:1,ca:"grid"},gridH:{n:"그리드높",d:"+1행",c:300,cu:"cacao",mu:2,mx:5,ef:1,ca:"grid"},mergeC:{n:"더블합성",d:"+3%",c:200,cu:"frag",mu:2,mx:15,ef:3,ca:"merge"},matDrop:{n:"재료드롭",d:"+2%",c:180,cu:"frag",mu:1.8,mx:15,ef:2,ca:"merge"},chocoB:{n:"판매버프",d:"+10%",c:100,cu:"cacao",mu:1.5,mx:20,ef:10,ca:"choco"},chocoE:{n:"초콜릿강화",d:"+1강",c:500,cu:"frag",mu:2,mx:100,ef:1,ca:"choco"}};
+
+var db=JSON.parse(localStorage.getItem("cg11")||"{}");
+var user=null,grid=[],upg={},cur={frag:0,cacao:0,jewels:0,mat:0,jelly:0,candy:0};
+var col=[],weap={t:0,q:50,lv:1},skills=[],aSkill=null,tSkills=[];
+var pick={jelly:0,candy:0},mineProg={jelly:0,candy:0};
+var free=5,rTimer=0,fTimer=0,aTimer=0,loop=null;
+var enemy=null,bData=null,drag=null,cMine="jelly",sTab="normal";
+var currentMine="jelly";
+var tutStep=0,tutDone=false;
+
+function save(){localStorage.setItem("cg11",JSON.stringify(db));}
+function show(id){var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].classList.remove("active");document.getElementById(id).classList.add("active");}
+function toast(m){var e=document.createElement("div");e.className="toast";e.textContent=m;document.getElementById("toast-container").appendChild(e);setTimeout(function(){e.remove();},2000);}
+function gUpgEf(k){return(upg[k]||0)*(UPG[k]?UPG[k].ef:0);}
+function gUpgCost(k){var u=UPG[k];return Math.floor(u.c*Math.pow(u.mu,upg[k]||0));}
+function gGridW(){return 7+gUpgEf("gridW");}
+function gGridH(){return 6+gUpgEf("gridH");}
+function gGridSz(){return gGridW()*gGridH();}
+function gMaxStor(){return gGridSz()+gUpgEf("storage")+(hSkill("storage")?50:0);}
+function hSkill(id){return aSkill===id;}
+function hTSkill(id){return tSkills.indexOf(id)>=0&&aSkill===id;}
+function gEnhLv(){return upg.chocoE||0;}
+
+function register(){var id=document.getElementById("login-id").value.trim(),pw=document.getElementById("login-pw").value;if(!id||!pw)return toast("입력필요");if(db[id])return toast("이미존재");var g=[];for(var i=0;i<42;i++)g.push(null);for(var i=0;i<5;i++){var p;do{p=Math.floor(Math.random()*42);}while(g[p]!==null);g[p]=0;}db[id]={pw:pw,w:0,l:0,grid:g,upg:{},cur:{frag:100,cacao:10,jewels:5,mat:20,jelly:0,candy:0},col:[0],weap:{t:0,q:50,lv:1},skills:[],aSkill:null,tSkills:[],pick:{jelly:0,candy:0},mineProg:{jelly:0,candy:0},free:5};save();toast("가입완료!");}
+function login(){var id=document.getElementById("login-id").value.trim(),pw=document.getElementById("login-pw").value;if(!db[id])return toast("없는ID");if(db[id].pw!==pw)return toast("비번틀림");user=id;loadUser();goMain();toast(id+"님 환영!");startLoop();}
+function loadUser(){var a=db[user];grid=a.grid||[];upg=a.upg||{};cur=a.cur||{frag:100,cacao:10,jewels:5,mat:20,jelly:0,candy:0};col=a.col||[];weap=a.weap||{t:0,q:50,lv:1};skills=a.skills||[];aSkill=a.aSkill;tSkills=a.tSkills||[];pick=a.pick||{jelly:0,candy:0};mineProg=a.mineProg||{jelly:0,candy:0};free=a.free!==undefined?a.free:5;}
+function saveUser(){if(!user)return;var a=db[user];a.grid=grid;a.upg=upg;a.cur=cur;a.col=col;a.weap=weap;a.skills=skills;a.aSkill=aSkill;a.tSkills=tSkills;a.pick=pick;a.mineProg=mineProg;a.free=free;save();}
+function logout(){saveUser();if(loop)clearInterval(loop);user=null;show("login-screen");}
+
+function startLoop(){if(loop)clearInterval(loop);loop=setInterval(function(){updateCD();updateFact();updateAuto();},100);}
+function updateCD(){var max=5+gUpgEf("freeMax")+(hSkill("energy")?10:0);var time=30-gUpgEf("freeSpd");if(hSkill("time"))time=Math.floor(time/3);if(hSkill("quick"))time=1;if(hTSkill("infTime"))time=0.1;time=Math.max(0.1,time);if(free<max){rTimer-=0.1;if(rTimer<=0){free++;rTimer=time;}}document.getElementById("recharge-info").textContent=free<max?"⚡"+Math.ceil(rTimer)+"초":"";document.getElementById("free-cur").textContent=free;document.getElementById("free-max").textContent=max;}
+function updateFact(){if(!upg.factory)return;var iv=60-gUpgEf("factSpd");if(hSkill("chef"))iv=iv/2;if(hTSkill("timestop"))iv=iv/10;iv=Math.max(1,iv);fTimer+=0.1;document.getElementById("factory-box").style.display="block";document.getElementById("factory-status").textContent=Math.ceil(iv-fTimer)+"초";if(fTimer>=iv){fTimer=0;var cnt=0;for(var i=0;i<grid.length;i++)if(grid[i]!==null)cnt++;if(cnt<gMaxStor()){var e=[];for(var i=0;i<grid.length;i++)if(grid[i]===null)e.push(i);if(e.length>0){var t=Math.min(20+Math.floor(Math.random()*15),99);grid[e[Math.floor(Math.random()*e.length)]]=t;if(col.indexOf(t)<0)col.push(t);renderGrid();saveUser();}}}}
+function updateAuto(){if(!hSkill("auto"))return;aTimer+=0.1;if(aTimer>=5){aTimer=0;var tc={};for(var i=0;i<grid.length;i++){var t=grid[i];if(t!==null){if(!tc[t])tc[t]=[];tc[t].push(i);}}for(var tier in tc){if(tc[tier].length>=2&&parseInt(tier)<99){tryMerge(tc[tier][0],tc[tier][1]);break;}}}}
+
+function renderGrid(){var c=document.getElementById("merge-grid");var w=gGridW();c.style.gridTemplateColumns="repeat("+w+",1fr)";var cnt=0;for(var i=0;i<grid.length;i++)if(grid[i]!==null)cnt++;document.getElementById("grid-info").textContent=w+"x"+gGridH()+" | "+cnt+"/"+gMaxStor();var sz=gGridSz();while(grid.length<sz)grid.push(null);while(grid.length>sz)grid.pop();c.innerHTML="";for(var i=0;i<grid.length;i++){var cell=document.createElement("div");cell.className="merge-cell";cell.setAttribute("data-idx",i);var t=grid[i];if(t!==null){var ch=CHOCO[t];cell.style.background=ch.c;cell.innerHTML='<span class="emoji">'+ch.e+'</span><span class="tier">'+(t+1)+'</span>';(function(idx){cell.onmousedown=function(e){startDrag(e,idx);};cell.ontouchstart=function(e){startDrag(e,idx);};})(i);}else{cell.classList.add("empty");}c.appendChild(cell);}}
+
+function startDrag(e,idx){if(grid[idx]===null)return;e.preventDefault();drag={from:idx,to:null};var ch=CHOCO[grid[idx]];var pv=document.getElementById("drag-preview");pv.style.background=ch.c;pv.innerHTML=ch.e;pv.style.display="flex";document.querySelector('[data-idx="'+idx+'"]').style.opacity="0.4";updDragPos(e);document.addEventListener("mousemove",onDrag);document.addEventListener("mouseup",endDrag);document.addEventListener("touchmove",onDrag,{passive:false});document.addEventListener("touchend",endDrag);}
+function updDragPos(e){var pv=document.getElementById("drag-preview");var x=e.touches?e.touches[0].clientX:e.clientX;var y=e.touches?e.touches[0].clientY:e.clientY;pv.style.left=x+"px";pv.style.top=y+"px";}
+function onDrag(e){if(!drag)return;e.preventDefault();updDragPos(e);var x=e.touches?e.touches[0].clientX:e.clientX;var y=e.touches?e.touches[0].clientY:e.clientY;var el=document.elementFromPoint(x,y);var cells=document.querySelectorAll(".merge-cell");for(var i=0;i<cells.length;i++)cells[i].style.transform="";if(el&&el.classList.contains("merge-cell")&&el.getAttribute("data-idx")!=drag.from){el.style.transform="scale(1.1)";drag.to=parseInt(el.getAttribute("data-idx"));}else{drag.to=null;}}
+function endDrag(e){if(!drag)return;document.removeEventListener("mousemove",onDrag);document.removeEventListener("mouseup",endDrag);document.removeEventListener("touchmove",onDrag);document.removeEventListener("touchend",endDrag);document.getElementById("drag-preview").style.display="none";if(e.changedTouches){var x=e.changedTouches[0].clientX,y=e.changedTouches[0].clientY;var el=document.elementFromPoint(x,y);if(el&&el.classList.contains("merge-cell"))drag.to=parseInt(el.getAttribute("data-idx"));}if(drag.to!==null&&drag.to!==drag.from)tryMerge(drag.from,drag.to);drag=null;renderGrid();}
+
+function tryMerge(f,t){var ft=grid[f],tt=grid[t];if(tt===null){grid[t]=ft;grid[f]=null;saveUser();return;}if(ft!==tt)return toast("같은등급만!");if(ft>=99)return toast("최고등급!");var nt=ft+1;if(hSkill("tornado"))nt=ft+2;if(hTSkill("godHand"))nt=ft+3;var dc=gUpgEf("mergeC")/100;if(hSkill("fusion"))dc=dc*2;if(hSkill("rainbow"))dc=dc+0.3;if(hSkill("cosmic"))dc=dc*1.5;if(hTSkill("galaxy"))dc=dc*3;if(Math.random()<dc&&nt<99){nt++;toast("🔥더블!");}if(hSkill("mega")&&Math.random()<0.05&&nt<96){nt=nt+3;toast("🔥메가!");}nt=Math.min(nt,99);grid[t]=nt;grid[f]=null;if(col.indexOf(nt)<0){col.push(nt);toast("📖"+CHOCO[nt].n+"!");}var dm=1;if(hSkill("magnet"))dm=3;if(hTSkill("angel"))dm=5;if(hSkill("cosmic"))dm=dm*1.5;if(hTSkill("galaxy"))dm=dm*3;var dr=(0.15+gUpgEf("matDrop")/100)*dm;if(Math.random()<dr){var amt=Math.floor((1+Math.floor(nt/15))*dm);cur.mat+=amt;}saveUser();updCur();}
+
+function spawnChoco(){if(free<=0)return toast("충전중...");var cnt=0;for(var i=0;i<grid.length;i++)if(grid[i]!==null)cnt++;if(cnt>=gMaxStor())return toast("가득!");var e=[];for(var i=0;i<grid.length;i++)if(grid[i]===null)e.push(i);if(!e.length)return;free--;rTimer=Math.max(0.1,30-gUpgEf("freeSpd"));var sc=1;if(hSkill("double"))sc=2;if(hTSkill("bigbang"))sc=5;for(var s=0;s<sc;s++){var slots=[];for(var i=0;i<grid.length;i++)if(grid[i]===null)slots.push(i);if(!slots.length)break;var p=slots[Math.floor(Math.random()*slots.length)];var t=gUpgEf("spawnQ");var lk=hSkill("lucky")?0.2:0;if(hSkill("rainbow"))lk=lk+0.3;if(Math.random()<0.3+lk)t++;if(Math.random()<0.1+lk)t++;if(Math.random()<0.03+lk)t=t+2;t=Math.min(t,25);grid[p]=t;if(col.indexOf(t)<0)col.push(t);}renderGrid();saveUser();}
+
+function showCutscene(lv){document.getElementById("cutscene-level").textContent="+"+lv;document.getElementById("cutscene-text").textContent=lv>=50?"🌟전설의 강화!":lv>=30?"⭐대성공!":lv>=20?"✨굉장해요!":"🎉강화 성공!";document.getElementById("cutscene").classList.add("active");}
+function closeCutscene(){document.getElementById("cutscene").classList.remove("active");}
+
+function openUpgrades(){var cats={spawn:"🎁소환",factory:"🏭공장",inv:"📦인벤",grid:"📐그리드",merge:"🔥합성",choco:"🍫초콜릿"};var html="";for(var ck in cats){var cn=cats[ck];html+='<div class="upgrade-cat">'+cn+'</div>';for(var k in UPG){var u=UPG[k];if(u.ca!==ck)continue;if(ck==="factory"&&k!=="factory"&&!upg.factory)continue;var lv=upg[k]||0,cost=gUpgCost(k),mx=lv>=u.mx;var ic=u.cu==="frag"?"🍫":u.cu==="cacao"?"🫘":"💎";var can=cur[u.cu]>=cost;html+='<div class="shop-item"><div><div>'+u.n+' <span style="color:#ffd700">Lv.'+lv+(u.mx>1?'/'+u.mx:'')+'</span></div><div style="font-size:0.7em;color:#888">'+u.d+'</div></div><button class="btn btn-sm" '+(mx||!can?'disabled':'')+' onclick="doUpg(\''+k+'\')">'+(mx?'MAX':ic+cost)+'</button></div>';}}document.getElementById("upgrade-list").innerHTML=html;show("upgrade-screen");}
+function doUpg(k){var u=UPG[k],cost=gUpgCost(k);if(cur[u.cu]<cost)return toast("부족!");if((upg[k]||0)>=u.mx)return toast("최대!");cur[u.cu]-=cost;upg[k]=(upg[k]||0)+1;if(k==="gridW"||k==="gridH")while(grid.length<gGridSz())grid.push(null);if(k==="chocoE"){var lv=upg[k];if(lv%10===0)showCutscene(lv);}toast(u.n+"!");saveUser();updCur();openUpgrades();}
+
+function openSkills(){showSkillTab(sTab);show("skill-screen");}
+function showSkillTab(tab){sTab=tab;var tabs=document.querySelectorAll("#skill-screen .shop-tab");tabs[0].classList.toggle("active",tab==="normal");tabs[1].classList.toggle("active",tab==="transcend");var cs=null;if(aSkill){for(var i=0;i<SKILL.length;i++)if(SKILL[i].id===aSkill)cs=SKILL[i];if(!cs)for(var i=0;i<TSKILL.length;i++)if(TSKILL[i].id===aSkill)cs=TSKILL[i];}document.getElementById("cur-skill").textContent=cs?cs.i+cs.n:"없음";var html="";if(tab==="normal"){for(var i=0;i<SKILL.length;i++){var s=SKILL[i];var ul=skills.indexOf(s.id)>=0,ac=aSkill===s.id;html+='<div class="shop-item" style="border-color:'+(ac?'#e91e63':ul?'#4caf50':'#3d2314')+'"><div><div>'+s.i+s.n+(ac?' <span style="color:#e91e63">[장착]</span>':'')+'</div><div style="font-size:0.7em;color:#888">'+s.d+'</div></div>'+(ul?'<button class="btn btn-sm btn-pink" onclick="'+(ac?'unequipSkill()':'equipSkill(\''+s.id+'\')')+'">'+(ac?'해제':'장착')+'</button>':'<button class="btn btn-sm" '+(cur.mat>=s.c?'':'disabled')+' onclick="craftSkill(\''+s.id+'\')">⚙️'+s.c+'</button>')+'</div>';}}else{for(var i=0;i<TSKILL.length;i++){var s=TSKILL[i];var ul=tSkills.indexOf(s.id)>=0,ac=aSkill===s.id;html+='<div class="shop-item" style="border:2px solid '+(ac?'#e91e63':ul?'#4caf50':'#ffd700')+'"><div><div>'+s.i+s.n+(ac?' <span style="color:#e91e63">[장착]</span>':'')+'</div><div style="font-size:0.7em;color:#888">'+s.d+'</div></div>'+(ul?'<button class="btn btn-sm btn-pink" onclick="'+(ac?'unequipSkill()':'equipSkill(\''+s.id+'\')')+'">'+(ac?'해제':'장착')+'</button>':'<button class="btn btn-sm btn-cyan" '+(cur.jelly>=s.j&&cur.candy>=s.ca?'':'disabled')+' onclick="craftTSkill(\''+s.id+'\')">🍬'+s.j+' 🍭'+s.ca+'</button>')+'</div>';}}document.getElementById("skill-list").innerHTML=html;}
+function craftSkill(id){var s;for(var i=0;i<SKILL.length;i++)if(SKILL[i].id===id)s=SKILL[i];if(cur.mat<s.c)return toast("재료부족!");cur.mat-=s.c;skills.push(id);toast(s.i+s.n+" 제작!");saveUser();showSkillTab("normal");}
+function craftTSkill(id){var s;for(var i=0;i<TSKILL.length;i++)if(TSKILL[i].id===id)s=TSKILL[i];if(cur.jelly<s.j||cur.candy<s.ca)return toast("자원부족!");cur.jelly-=s.j;cur.candy-=s.ca;tSkills.push(id);toast("🌟"+s.n+" 초월!");saveUser();showSkillTab("transcend");}
+function equipSkill(id){aSkill=id;toast("장착!");saveUser();showSkillTab(sTab);updSkillDisp();}
+function unequipSkill(){aSkill=null;toast("해제!");saveUser();showSkillTab(sTab);updSkillDisp();}
+function updSkillDisp(){var el=document.getElementById("skill-display");if(aSkill){var s;for(var i=0;i<SKILL.length;i++)if(SKILL[i].id===aSkill)s=SKILL[i];if(!s)for(var i=0;i<TSKILL.length;i++)if(TSKILL[i].id===aSkill)s=TSKILL[i];el.style.display="block";el.innerHTML="⚡"+s.i+s.n;}else{el.style.display="none";}}
+
+function openMine(type){cMine=type;currentMine=type;var isJ=type==="jelly";document.getElementById("mine-title").textContent=isJ?"🍬 젤리 광산":"🍭 사탕 광산";var pk=PICK[pick[type]];document.getElementById("pickaxe-name").textContent=pk.n;document.getElementById("pickaxe-power").textContent=pk.p;updMineProg();show("mine-screen");}
+function updMineProg(){document.getElementById("mine-progress-text").textContent=Math.floor(mineProg[cMine]);document.getElementById("mine-fill").style.width=mineProg[cMine]+"%";}
+function mineClick(){var pk=PICK[pick[cMine]];var pw=pk.p;if(hTSkill("angel"))pw=pw*5;if(hTSkill("galaxy"))pw=pw*3;mineProg[cMine]+=pw;if(mineProg[cMine]>=100){mineProg[cMine]=0;var rw=5+pick[cMine]*3;if(hTSkill("angel"))rw=rw*5;cur[cMine==="jelly"?"jelly":"candy"]+=rw;toast((cMine==="jelly"?"🍬":"🍭")+"+"+rw+"!");updCur();}updMineProg();saveUser();}
+function openPickaxeForge(){var html="";for(var i=0;i<PICK.length;i++){var p=PICK[i];var own=pick[cMine]>=i;var can=cur.mat>=p.m&&pick[cMine]===i-1;html+='<div class="shop-item"><div><div>⛏️'+p.n+'</div><div style="font-size:0.7em;color:#888">채굴력:'+p.p+'</div></div>'+(own?'<span style="color:#4ade80">보유</span>':'<button class="btn btn-sm" '+(can?'':'disabled')+' onclick="forgePick('+i+')">⚙️'+p.m+'</button>')+'</div>';}document.getElementById("pickaxe-list").innerHTML=html;show("pickaxe-forge-screen");}
+function forgePick(idx){var p=PICK[idx];if(cur.mat<p.m)return toast("재료부족!");cur.mat-=p.m;pick[cMine]=idx;toast("⛏️"+p.n+" 제작!");saveUser();updCur();openPickaxeForge();}
+
+function openPackages(){var html="";for(var i=0;i<PKG.length;i++){var p=PKG[i];var can=cur.frag>=p.p;var ct=[];for(var k in p.it){var ic={frag:"🍫",cacao:"🫘",jewels:"💎",mat:"⚙️",jelly:"🍬",candy:"🍭"};ct.push(ic[k]+p.it[k]);}html+='<div class="package-item'+(p.f?' package-featured':'')+'"><div style="color:#ffd700;font-weight:bold">'+p.n+'</div><div style="font-size:0.8em;color:#aaa;margin:5px 0">'+ct.join(' ')+'</div><button class="btn '+(p.f?'btn-gold ':'')+'btn-sm" '+(can?'':'disabled')+' onclick="buyPkg('+i+')">🍫'+p.p+'</button></div>';}document.getElementById("package-list").innerHTML=html;show("package-screen");}
+function buyPkg(idx){var p=PKG[idx];if(cur.frag<p.p)return toast("조각부족!");cur.frag-=p.p;for(var k in p.it)cur[k]=(cur[k]||0)+p.it[k];toast(p.n+" 구매!");saveUser();updCur();openPackages();}
+
+function openShop(){showShopTab("buy");show("shop-screen");}
+function showShopTab(tab){var tabs=document.querySelectorAll("#shop-screen .shop-tab");for(var i=0;i<tabs.length;i++)tabs[i].classList.remove("active");tabs[["buy","sell","box"].indexOf(tab)].classList.add("active");var c=document.getElementById("shop-content");if(tab==="buy"){var items=[{t:0,p:10,cu:"frag"},{t:10,p:100,cu:"frag"},{t:20,p:500,cu:"frag"},{t:30,p:20,cu:"cacao"},{t:40,p:80,cu:"cacao"},{t:50,p:5,cu:"jewels"}];c.innerHTML=items.map(function(it){var ch=CHOCO[it.t],ic=it.cu==="frag"?"🍫":it.cu==="cacao"?"🫘":"💎";return'<div class="shop-item"><div style="display:flex;align-items:center;gap:5px"><span style="background:'+ch.c+';padding:3px;border-radius:4px">'+ch.e+'</span><span>'+ch.n+'</span></div><button class="btn btn-sm" '+(cur[it.cu]>=it.p?'':'disabled')+' onclick="buyChoco('+it.t+','+it.p+',\''+it.cu+'\')">'+ic+it.p+'</button></div>';}).join("");}else if(tab==="sell"){var own={};for(var i=0;i<grid.length;i++){var t=grid[i];if(t!==null)own[t]=(own[t]||0)+1;}var keys=Object.keys(own);if(!keys.length){c.innerHTML='<div class="center" style="color:#888;padding:20px">없음</div>';}else{var sm=1+gUpgEf("chocoB")/100;if(hSkill("gold"))sm=sm*2;if(hTSkill("demon"))sm=sm*10;if(hSkill("cosmic"))sm=sm*1.5;c.innerHTML=keys.map(function(t){var cnt=own[t];var ch=CHOCO[t],pr=Math.floor(5*Math.pow(1.25,t)*sm);return'<div class="shop-item"><div style="display:flex;align-items:center;gap:5px"><span style="background:'+ch.c+';padding:3px;border-radius:4px">'+ch.e+'</span><span>'+ch.n+' x'+cnt+'</span></div><button class="btn btn-sm" onclick="sellChoco('+t+')">🍫+'+pr+'</button></div>';}).join("");}}else{c.innerHTML=[{n:"기본박스",p:100,cu:"frag",ts:[0,5,10,15]},{n:"프리미엄",p:50,cu:"cacao",ts:[20,30,40,45]},{n:"전설",p:10,cu:"jewels",ts:[50,60,70,80]}].map(function(b){var ic=b.cu==="frag"?"🍫":b.cu==="cacao"?"🫘":"💎";return'<div class="shop-item"><div><div>📦'+b.n+'</div><div style="font-size:0.7em;color:#888">Tier'+(b.ts[0]+1)+'~'+(b.ts[3]+1)+'</div></div><button class="btn btn-sm" '+(cur[b.cu]>=b.p?'':'disabled')+' onclick="openBox(\''+b.cu+'\','+b.p+',['+b.ts+'])">'+ic+b.p+'</button></div>';}).join("");}}
+function buyChoco(tier,price,cu){if(cur[cu]<price)return toast("부족!");var cnt=0;for(var i=0;i<grid.length;i++)if(grid[i]!==null)cnt++;if(cnt>=gMaxStor())return toast("가득!");cur[cu]-=price;var e=[];for(var i=0;i<grid.length;i++)if(grid[i]===null)e.push(i);grid[e[0]]=tier;if(col.indexOf(tier)<0)col.push(tier);toast(CHOCO[tier].n+" 구매!");saveUser();renderGrid();showShopTab("buy");}
+function sellChoco(tier){var idx=-1;for(var i=0;i<grid.length;i++){if(grid[i]===parseInt(tier)){idx=i;break;}}if(idx===-1)return;grid[idx]=null;var sm=1+gUpgEf("chocoB")/100;if(hSkill("gold"))sm=sm*2;if(hTSkill("demon"))sm=sm*10;cur.frag+=Math.floor(5*Math.pow(1.25,tier)*sm);saveUser();renderGrid();updCur();showShopTab("sell");}
+function openBox(cu,price,tiers){if(cur[cu]<price)return toast("부족!");cur[cu]-=price;var tier=tiers[Math.floor(Math.random()*tiers.length)];if(hSkill("rainbow")&&Math.random()<0.3)tier=Math.min(tier+5,99);var e=[];for(var i=0;i<grid.length;i++)if(grid[i]===null)e.push(i);if(e.length>0){grid[e[0]]=tier;if(col.indexOf(tier)<0)col.push(tier);renderGrid();}toast("🎉"+CHOCO[tier].n+"!");saveUser();showShopTab("box");}
+
+function openBattle(){enemy=null;document.getElementById("fight-btn").disabled=true;var others=[];for(var id in db)if(id!==user)others.push(id);document.getElementById("player-list").innerHTML=others.length?others.map(function(id){var a=db[id],w=WEAP[a.weap?a.weap.t:0];return'<div class="shop-item" style="cursor:pointer" onclick="selectEnemy(\''+id+'\',this)"><div>'+id+' ('+(a.w||0)+'승)</div><div>'+w.i+'+'+(a.weap?a.weap.lv:1)+'</div></div>';}).join(''):'<div class="center" style="color:#888;padding:20px">없음</div>';show("battle-screen");}
+function selectEnemy(id,el){enemy=id;var items=document.querySelectorAll("#player-list .shop-item");for(var i=0;i<items.length;i++)items[i].style.borderColor="#3d2314";el.style.borderColor="#ffd700";document.getElementById("fight-btn").disabled=false;}
+function startFight(){if(!enemy)return;var myW=WEAP[weap.t];var myAtk=myW.a*weap.lv*(1+gEnhLv()*0.05);var ew=db[enemy].weap||{t:0,lv:1},eW=WEAP[ew.t];var eAtk=eW.a*ew.lv;bData={myAtk:myAtk,eAtk:eAtk};document.getElementById("vs-my-w").textContent=myW.i;document.getElementById("vs-my-n").textContent=user;document.getElementById("vs-my-p").textContent="공격력:"+Math.floor(myAtk);document.getElementById("vs-en-w").textContent=eW.i;document.getElementById("vs-en-n").textContent=enemy;document.getElementById("vs-en-p").textContent="공격력:"+Math.floor(eAtk);show("vs-screen");}
+function doBattle(){var myAtk=bData.myAtk,eAtk=bData.eAtk;if(hSkill("crit"))myAtk=myAtk*1.5;if(hSkill("shield"))eAtk=eAtk*0.5;if(hSkill("ultimate"))myAtk=myAtk*2;if(hTSkill("dragon"))myAtk=myAtk*5;if(hSkill("cosmic")){myAtk=myAtk*1.5;eAtk=eAtk*0.75;}if(hTSkill("galaxy"))myAtk=myAtk*3;var myR=myAtk*(0.8+Math.random()*0.4),eR=eAtk*(0.8+Math.random()*0.4);var won=myR>eR;if(hTSkill("phoenix")&&!won)won=true;var res,rew;if(won){db[user].w=(db[user].w||0)+1;db[enemy].l=(db[enemy].l||0)+1;var mr=5+Math.floor(eAtk/50),fr=50+Math.floor(eAtk/10);if(hSkill("cosmic")){mr=Math.floor(mr*1.5);fr=Math.floor(fr*1.5);}if(hTSkill("galaxy")){mr=mr*3;fr=fr*3;}cur.mat+=mr;cur.frag+=fr;res="🎉승리!";rew="⚙️+"+mr+" 🍫+"+fr;}else{db[user].l=(db[user].l||0)+1;db[enemy].w=(db[enemy].w||0)+1;cur.mat+=1;res="😢패배...";rew="⚙️+1";}save();saveUser();document.getElementById("result-title").textContent=res;document.getElementById("result-title").style.color=won?"#4ade80":"#ff5252";document.getElementById("result-summary").innerHTML="<div>내:"+Math.floor(myR)+" vs 상대:"+Math.floor(eR)+'</div><div style="color:#ffd700;margin-top:5px">'+rew+"</div>";show("result-screen");}
+
+function openForge(){var w=WEAP[weap.t];var atk=Math.floor(w.a*weap.lv*(1+gEnhLv()*0.05));document.getElementById("forge-display").innerHTML='<div style="text-align:center;padding:10px;background:rgba(0,0,0,0.3);border-radius:8px"><div style="font-size:2em">'+w.i+'</div><div style="margin:5px 0">'+w.n+'+'+weap.lv+'</div><div style="font-size:0.85em">공격력:'+atk+'</div><div style="font-size:0.8em;color:#888;margin-top:5px">재료:'+cur.mat+'</div></div><div style="font-size:0.75em;color:#888;margin-top:8px">다음:'+(weap.t<WEAP.length-1?WEAP[weap.t+1].n+'('+WEAP[weap.t+1].m+')':'최종')+'</div>';show("forge-screen");}
+function forgeWeapon(){if(weap.t>=WEAP.length-1)return toast("최종!");var nw=WEAP[weap.t+1];if(cur.mat<nw.m)return toast("⚙️"+nw.m+"필요!");cur.mat-=nw.m;weap.t++;weap.lv=1;toast("🔨"+nw.n+"!");saveUser();updCur();openForge();}
+function upgradeWeapon(){if(cur.mat<5)return toast("⚙️5필요!");cur.mat-=5;weap.lv++;toast("⬆️+"+weap.lv+"!");saveUser();updCur();openForge();}
+
+function openCollection(){document.getElementById("col-total").textContent=col.length;var html="";for(var i=0;i<CHOCO.length;i++){var c=CHOCO[i];var u=col.indexOf(i)>=0;html+='<div class="col-item '+(u?'unlocked':'locked')+'" style="background:'+(u?c.c:'#222')+'"><span class="emoji">'+(u?c.e:'?')+'</span><span style="font-size:0.5em">'+(i+1)+'</span></div>';}document.getElementById("collection-grid").innerHTML=html;show("collection-screen");}
+function openRanking(){var sorted=[];for(var id in db)sorted.push({id:id,w:db[id].w||0,wp:db[id].weap||{t:0,lv:1}});sorted.sort(function(a,b){return WEAP[b.wp.t].a*b.wp.lv-WEAP[a.wp.t].a*a.wp.lv;});document.getElementById("ranking-list").innerHTML=sorted.slice(0,10).map(function(p,i){var w=WEAP[p.wp.t];return'<div class="shop-item"><div style="display:flex;align-items:center;gap:5px"><span style="color:'+(i<3?'#ffd700':'#888')+';font-weight:bold">#'+(i+1)+'</span><span>'+p.id+'</span><span style="font-size:0.7em;color:#888">('+p.w+'승)</span></div><div>'+w.i+'+'+p.wp.lv+'</div></div>';}).join("");show("ranking-screen");}
+
+function updCur(){document.getElementById("cur-frag").textContent=cur.frag;document.getElementById("cur-cacao").textContent=cur.cacao;document.getElementById("cur-jewel").textContent=cur.jewels;document.getElementById("cur-mat").textContent=cur.mat;document.getElementById("cur-jelly").textContent=cur.jelly;document.getElementById("cur-candy").textContent=cur.candy;}
+function updMainChoco(){var maxT=0;for(var i=0;i<grid.length;i++){var t=grid[i];if(t!==null&&t>maxT)maxT=t;}var c=CHOCO[maxT]||CHOCO[0];document.getElementById("my-choco-icon").style.background=c.c;document.getElementById("my-choco-icon").innerHTML=c.e;document.getElementById("my-choco-name").textContent=c.n;document.getElementById("my-choco-tier").textContent=maxT+1;document.getElementById("my-enhance").textContent=gEnhLv();}
+function updWeapDisp(){var w=WEAP[weap.t];var atk=Math.floor(w.a*weap.lv*(1+gEnhLv()*0.05));document.getElementById("weapon-icon").textContent=w.i;document.getElementById("weapon-name").textContent=w.n+"+"+weap.lv;document.getElementById("weapon-stats").textContent="공격력:"+atk;}
+function goMain(){saveUser();document.getElementById("user-name").textContent=user;document.getElementById("user-record").textContent=(db[user].w||0)+"승 "+(db[user].l||0)+"패";updMainChoco();updCur();updWeapDisp();updSkillDisp();renderGrid();if(upg.factory)document.getElementById("factory-box").style.display="block";show("main-screen");if(!tutDone&&!db[user].tutDone){startTutorial();}}
+
+var tutSteps=[
+{t:"🍫 환영합니다!",m:"초콜릿을 합성하고 성장하는 게임입니다!\n\n같은 등급 초콜릿을 드래그하여 합성하면\n더 높은 등급이 됩니다!",a:"👇"},
+{t:"🎁 무료 소환",m:"'무료' 버튼을 눌러 새 초콜릿을 소환하세요!\n\n시간이 지나면 자동으로 충전됩니다.",a:"👆"},
+{t:"🔨 합성하기",m:"같은 색상/등급의 초콜릿을\n드래그하여 다른 것 위에 놓으면 합성!\n\n운이 좋으면 '더블' 합성도 가능해요!",a:"↔️"},
+{t:"⚔️ 배틀 시스템",m:"무기를 재련하고 강화하여\n다른 플레이어와 대결하세요!\n\n승리하면 재료와 조각을 획득!",a:"⚔️"},
+{t:"💎 강화 시스템",m:"강화소에서 다양한 업그레이드를 할 수 있어요!\n\n충전량, 합성확률, 그리드 크기 등을 강화하세요!",a:"💎"},
+{t:"⛏️ 광산 시스템",m:"광산에서 클릭하여 젤리와 사탕을 채굴!\n\n젤리와 사탕으로 강력한 '초월 스킬'을 해금할 수 있어요!",a:"⛏️"},
+{t:"⚡ 스킬 시스템",m:"재료로 일반 스킬을 제작하고\n젤리+사탕으로 초월 스킬을 해금하세요!\n\n한 번에 하나만 장착 가능합니다.",a:"⚡"},
+{t:"💰 패키지 상점",m:"조각으로 다양한 패키지를 구매할 수 있어요!\n\nVIP, 메가, 킹 패키지 등 특별한 패키지도 있습니다!",a:"💰"},
+{t:"🎮 게임 시작!",m:"이제 준비가 되었습니다!\n\n'무료' 버튼을 눌러 첫 초콜릿을 소환하고\n게임을 시작해보세요!",a:"🚀"}
+];
+
+function startTutorial(){tutStep=0;tutDone=false;showTutStep();}
+function showTutStep(){var s=tutSteps[tutStep];document.getElementById("tut-title").textContent=s.t;document.getElementById("tut-text").innerHTML=s.m.replace(/\n/g,"<br>");document.getElementById("tut-arrow").textContent=s.a;document.getElementById("tutorial").classList.add("active");}
+function nextTutorial(){tutStep++;if(tutStep>=tutSteps.length){document.getElementById("tutorial").classList.remove("active");tutDone=true;if(user){db[user].tutDone=true;save();}toast("🎉 튜토리얼 완료!");return;}showTutStep();}
+function skipTutorial(){document.getElementById("tutorial").classList.remove("active");tutDone=true;if(user){db[user].tutDone=true;save();}}
+
+show("login-screen");
+</script>
+</body>
+</html>
